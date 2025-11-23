@@ -1,0 +1,123 @@
+#CHANGE THE DATASET IN TO SIMPLE SET AND CHANGE (DATASET) into (ARR)#
+
+def HeapSortWithDuplicateHandling(dataset):
+
+    n = len(dataset)
+    metrics = {'comp': 0, 'swaps': 0}
+
+    if len(set(dataset)) == 1:
+        metrics['comp'] += 1
+        return metrics
+
+    for i in range(n // 2 - 1, -1, -1):
+        Heapify(dataset, n, i, metrics)
+
+    i = n - 1
+    while i > 0:
+        if dataset[0] == dataset[i]:
+            metrics['comp'] += 1
+
+            if i > 1 and dataset[1] == dataset[0]:
+                metrics['comp'] += 1
+
+                #Swap(arr[i], arr[i - 1])
+                dataset[i], dataset[i - 1] = dataset[i - 1], dataset[i]
+
+                #Swap(arr[0], arr[1])
+                dataset[0], dataset[1] = dataset[1], dataset[0]
+
+                metrics['swaps'] += 2
+                i = i - 2
+
+            else:
+                #Swap(arr[i], arr[0])
+                dataset[i], dataset[0] = dataset[0], dataset[i]
+
+                metrics['swaps'] += 1
+                i = i - 1
+
+            #Swap(arr[i], arr[0])
+        else:
+            dataset[i], dataset[0] = dataset[0], dataset[i]
+
+            metrics['swaps'] += 1
+            i = i - 1
+
+
+        Heapify(dataset, i + 1, 0, metrics)
+
+    return metrics
+
+
+def Heapify (dataset, n, i, metrics):
+    largest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+    
+    # Compare left child
+    if left < n: 
+        metrics["comp"] += 1
+        if dataset[left] > dataset[largest]:  
+            largest = left
+            
+    
+    # Compare right child
+    if right < n:
+        metrics["comp"] += 1
+        if dataset[right] > dataset[largest]:
+            largest = right
+            
+    # Swaps if needed  
+    if largest != i:
+        dataset[i], dataset[largest] = dataset[largest], dataset[i]
+        metrics["swaps"] += 1
+        Heapify(dataset, n, largest, metrics)
+
+def StableHeapSort_RemoveAfter(dataset):
+    # 1. Decorate
+    decorated = [(dataset[i], i) for i in range(len(dataset))]
+
+    # 2. Sort using your original HeapSort
+    HeapSortWithDuplicateHandling(decorated)
+
+    # 3. Undecorate to extract values
+    sorted_vals = [val for val, idx in decorated]
+
+    # 4. Remove duplicates while preserving sorted order
+    unique_sorted = list(dict.fromkeys(sorted_vals))
+
+    return unique_sorted
+
+dataset = [
+    {"id": 1, "name": "Laptop", "price": 45999},
+    {"id": 2, "name": "Smartphone", "price": 18999},
+    {"id": 3, "name": "Desk Chair", "price": 2499},
+    {"id": 4, "name": "Keyboard", "price": 799},
+    {"id": 5, "name": "Mouse", "price": 350},
+    {"id": 6, "name": "Headphones", "price": 1299},
+    {"id": 7, "name": "Water Bottle", "price": 199},
+    {"id": 8, "name": "Backpack", "price": 899},
+    {"id": 9, "name": "Notebook", "price": 40},
+    {"id": 10, "name": "Ballpen", "price": 10},
+
+    {"id": 11, "name": "Flash Drive", "price": 299},
+    {"id": 12, "name": "HDMI Cable", "price": 150},
+    {"id": 13, "name": "Rice Cooker", "price": 1299},
+    {"id": 14, "name": "Electric Fan", "price": 899},
+    {"id": 15, "name": "Lamp", "price": 350},
+    {"id": 16, "name": "Router", "price": 1599},
+    {"id": 17, "name": "Tent", "price": 1999},
+    {"id": 18, "name": "Shampoo", "price": 149},
+    {"id": 19, "name": "Toothpaste", "price": 75},
+    {"id": 20, "name": "Laundry Detergent", "price": 199}
+]
+
+print("Original:", dataset)
+
+metrics = HeapSortWithDuplicateHandling(dataset)
+
+final_result = StableHeapSort_RemoveAfter(dataset)
+
+print("Sorted (unique):", final_result)
+
+
